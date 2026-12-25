@@ -1,0 +1,62 @@
+{
+  "format": "fjell.agent/1",
+  "id": "python-lib-mongodb",
+  "title": "MongoDB",
+  "role": "lib-mongodb",
+  "language": "python",
+  "distribution": {
+    "name": "fjell-lib-mongodb",
+    "channel": "source",
+    "version": "0.1.0",
+    "entry": "fjell_lib_mongodb/guides/AGENTS.md"
+  },
+  "decision": {
+    "when": "A document-level conditional write can protect an Item while multiple clients race to edit it.",
+    "skip": "Use the existing collection API if the data has no need for the Fjell envelope or address checks.",
+    "boundary": "Document-level atomicity does not freeze a multi-page export. Measure access paths and choose an appropriate snapshot outside the adapter."
+  },
+  "integration": {
+    "surface": [
+      "MongoStore"
+    ],
+    "approach": "Initialize indexes before the race. Exercise child ordering with a different parent in the same isolated collection. A stale conditional removal must leave the complete winning document.",
+    "discovery": "In a wheel use the package's guides directory. In a source checkout start at the repository root. Verify the distribution with importlib.metadata before importing application code."
+  },
+  "exercise": {
+    "task": "Use a disposable database. Capture one document in two clients, then race different replacements against the same observed content.",
+    "accept": "One replacement wins and readback agrees with that result. List children under a second parent and verify no overlap.",
+    "reject": "Submit the stale delete from the losing client. It must not delete the winner. Exercise a malformed stored identity in a separate isolated fixture.",
+    "report": "Report driver and server versions, matched counts and a post-race read. Never publish a connection string."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/python-lib-mongodb",
+    "revision": "18330d1c7edcd58ba718f96b8cda55d97447c3c2",
+    "referenceVersion": "0.1.0",
+    "path": "tests/test_store.py",
+    "sha256": "8264f7f20b5f2e4e982ef127260b58cae09656f0126ba4335f21fde2e2bbcf82",
+    "url": "https://github.com/fjellgrunn/python-lib-mongodb/blob/18330d1c7edcd58ba718f96b8cda55d97447c3c2/tests/test_store.py",
+    "requirements": "Start in a fresh Python 3.11+ virtual environment with Git available. Read skipped-test reasons. A skipped service case gives no backend result. Set FJELL_MONGO_URL only for a disposable loopback MongoDB server. Tests create and remove test data.",
+    "sourceCommands": [
+      "python -m pip install -e '.[dev]'",
+      "python -m pip check",
+      "python -m pytest -q tests/test_store.py"
+    ]
+  },
+  "related": [
+    "python-store-codec",
+    "python-lib-sql",
+    "python-bridge"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}
