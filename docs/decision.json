@@ -5,8 +5,8 @@
   "language": "python",
   "version": "0.1.0",
   "distribution": "source",
-  "question": "Does one screen need all the registrations under a specific team season?",
-  "why": "MongoStore keeps one document per Item. It indexes the full parent path, so two teams can each have a registration zero without colliding. An independent player can transfer without rewriting an earlier appearance.",
+  "question": "Do queries need both a complete-key lookup and direct children under one parent?",
+  "why": "Use a MongoDB collection for conditional writes and point reads. Page through direct children by full parent key and child kind.",
   "constraints": "If writes must update multiple records atomically, design the application transaction with the driver. If a point lookup with expiry is sufficient, consider Redis. For aggregates over a frozen export, use a reporting store.",
   "verify": [
     "export FJELL_MONGO_URL=mongodb://127.0.0.1:27017",
@@ -16,5 +16,5 @@
   ],
   "example": "examples/demo.py",
   "playbook": "docs/playbooks.md",
-  "expected": "The first team’s 2026 season returns shirts 7, 1, 9 and 4 in token order. This page includes historical registrations, including ones that have ended."
+  "expected": "The direct-child page returns four field values in key order, 7, 1, 9 and 4. It includes historical records under the selected parent."
 }

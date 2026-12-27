@@ -1,10 +1,24 @@
-[![Fjell · Python · MongoDB](docs/cover.jpg)](https://getfjell.com/)
+# fjell-lib-mongodb · Python
 
-# Fjell MongoDB for Python
+Use a MongoDB collection for conditional writes and point reads. Page through direct children by full parent key and child kind.
 
-**Does one screen need all the registrations under a specific team season?** MongoStore keeps one document per Item. It indexes the full parent path, so two teams can each have a registration zero without colliding. An independent player can transfer without rewriting an earlier appearance.
+[Source release 0.1.0](https://github.com/fjellgrunn/python-lib-mongodb/tree/18330d1c7edcd58ba718f96b8cda55d97447c3c2) · [Tests](tests) · [Integration checks](docs/playbooks.md)
 
-[Runnable example](examples/demo.py) · [Agent instructions](AGENTS.md) · [Playbooks](docs/playbooks.md) · [Fjell field guide](https://getfjell.com/)
+## Read direct children
+
+Select entries by kind and the entire parent token. Sort by complete identity before applying a page limit. With entry `0` under each of two accounts, a page for account `A` must exclude the entry under `B`.
+
+**Public API** · `MongoStore`
+
+## Install in an application
+
+Use Python 3.11 or later with Git. Run this in a virtual environment.
+
+```sh
+python -m pip install 'fjell-lib-mongodb @ git+https://github.com/fjellgrunn/python-lib-mongodb@18330d1c7edcd58ba718f96b8cda55d97447c3c2'
+```
+
+[API reference](https://getfjell.com/lib-mongodb.html?language=python) · [Diagram](https://getfjell.com/diagrams.html?language=python#flow-lib-mongodb) · [Dependencies](https://getfjell.com/architecture.html?language=python#part-lib-mongodb)
 
 ## Run the example
 
@@ -15,6 +29,11 @@ Use an isolated local MongoDB server with permission to create and drop test col
 export FJELL_MONGO_URL=mongodb://127.0.0.1:27017
 python -m pip install . && python examples/demo.py
 ```
+
+The direct-child page returns four field values in key order, 7, 1, 9 and 4. It includes historical records under the selected parent.
+
+<details>
+<summary>Sample application · fixture values and source</summary>
 
 The first team’s 2026 season returns shirts 7, 1, 9 and 4 in token order. This page includes historical registrations, including ones that have ended.
 
@@ -54,6 +73,8 @@ with MongoClient(url, serverSelectionTimeoutMS=5000, directConnection=True) as c
     finally:
         db.drop()
 ```
+
+</details>
 
 ## When to use it
 
